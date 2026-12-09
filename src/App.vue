@@ -265,6 +265,7 @@ const defaultDash = computed(() => dashboardOptions.value[0]);
     v-if="dataUrl && sharedViewer"
     :key="selectedDatasetId"
     class="dashboard-app"
+    :style="activeConfig?.theme"
     :dashboardOptions="dashboardOptions"
     :default="defaultDash"
     headerTitle="Precision Gene Analysis"
