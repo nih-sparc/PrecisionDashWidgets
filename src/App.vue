@@ -32,7 +32,8 @@ const DATASETS = [
   {
     id: "human-drg-atlas",
     label: "Human DRG Atlas",
-    packageId: "N:package:576bee78-58de-4b56-8da4-101c6b97ed61",
+    // Not published on Pennsieve; same public bucket sparc.science uses (no credentials)
+    url: "https://temp-precision-dashboard-data.s3.us-east-1.amazonaws.com/humandrg/v2",
   },
   {
     id: "human-drg-multiome",
@@ -45,9 +46,8 @@ const DATASETS = [
 // --- Viewer assets (shared composable from @pennsieve-viz/core; keeps CloudFront creds renewed) ---
 const datasets = DATASETS;
 const selectedDatasetId = ref<string | null>(null);
-const selectedPackageId = computed(
-  () => datasets.find((d) => d.id === selectedDatasetId.value)?.packageId ?? null
-);
+const selectedDataset = computed(() => datasets.find((d) => d.id === selectedDatasetId.value));
+const selectedPackageId = computed(() => selectedDataset.value?.packageId ?? null);
 
 const { assets, cloudfront, refresh: refreshCloudfront, loading, error } = useViewerAssets({
   api2Url: API2_URL,
@@ -56,8 +56,12 @@ const { assets, cloudfront, refresh: refreshCloudfront, loading, error } = useVi
 });
 
 // Unsigned base path; requests are signed from `cloudfront` at fetch time, so a
-// credential renewal doesn't rebuild the engine or refetch the manifest
-const dataUrl = computed(() => assets.value[0]?.asset_url.replace(/\/+$/, "") ?? null);
+// credential renewal doesn't rebuild the engine or refetch the manifest.
+// A dataset with a plain public `url` skips Pennsieve assets entirely.
+const dataUrl = computed(
+  () =>
+    selectedDataset.value?.url ?? assets.value[0]?.asset_url.replace(/\/+$/, "") ?? null
+);
 const getCloudfront = () => cloudfront.value;
 
 // --- Dataset config composable (fetches manifest + merges with frontend config) ---
